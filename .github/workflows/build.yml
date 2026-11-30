@@ -1,0 +1,29 @@
+name: Build
+
+# Checks on a Mac in the cloud that the customs list logic passes its tests
+# and that the iPhone app compiles. Nothing is signed or uploaded.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Test the customs list logic
+        working-directory: Core
+        run: swift test
+
+      - name: Build the app for the iPhone simulator
+        run: |
+          xcodebuild build \
+            -project GearCase.xcodeproj \
+            -scheme GearCase \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
